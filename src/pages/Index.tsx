@@ -32,12 +32,8 @@ const Index = () => {
 
   useEffect(() => {
     const check = async () => {
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        navigate("/seller-dashboard", { replace: true });
-      } else {
-        setLoading(false);
-      }
+      await supabase.auth.getUser();
+      setLoading(false);
     };
 
     check();
