@@ -8,6 +8,28 @@ const Index = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
+  const openSellerFlow = async () => {
+    const { data } = await supabase.auth.getUser();
+
+    if (!data.user) {
+      navigate("/login");
+      return;
+    }
+
+    const { data: subscription } = await supabase
+      .from("seller_subscriptions")
+      .select("is_subscribed")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (subscription?.is_subscribed) {
+      navigate("/seller-dashboard");
+      return;
+    }
+
+    navigate("/subscription");
+  };
+
   useEffect(() => {
     const check = async () => {
       const { data } = await supabase.auth.getUser();
@@ -29,12 +51,15 @@ const Index = () => {
     <main className="flex min-h-screen items-center justify-center p-6">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Seller Portal</CardTitle>
-          <CardDescription>Sign in to access templates and your subscription.</CardDescription>
+          <CardTitle>Dashboard Access</CardTitle>
+          <CardDescription>Choose your dashboard.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button className="w-full" onClick={() => navigate("/login")}>
-            Continue
+        <CardContent className="space-y-3">
+          <Button className="w-full" onClick={openSellerFlow}>
+            Seller Dashboard
+          </Button>
+          <Button className="w-full" variant="outline" onClick={() => navigate("/creator-dashboard")}>
+            Creator Dashboard
           </Button>
         </CardContent>
       </Card>
